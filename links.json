@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "networks": {
+    "pacioli_ledger_desk": {}
+  }
+}

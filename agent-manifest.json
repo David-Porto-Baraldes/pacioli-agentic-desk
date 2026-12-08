@@ -1,0 +1,88 @@
+{
+  "brand": "Pacioli Agentic Ledger Desk Assistant",
+  "networks": [
+    {
+      "name": "pacioli_ledger_desk",
+      "front_man": "pacioli_assistant",
+      "hocon": "./pacioli_ledger_desk.network.json",
+      "description": "Compose zero-float rational (Q) double-entry journal lines, verify Pacioli trial balances, seal RFC 6962 SHA-256 Merkle vouchers, and query Pricing Beacon for live AI and cloud compute rates.",
+      "tags": [
+        "agentified-website",
+        "double-entry-accounting",
+        "merkle-notary",
+        "exact-rational-math"
+      ],
+      "sample_queries": [
+        "What accounts are in the chart of accounts, and what exact USD conversion rate do you use for EUR and GBP?",
+        "Add a draft journal line debiting 5010-compute-expense and crediting 2010-cloud-payable for 250.00 EUR with memo \"December model router usage\".",
+        "Seal the current draft into an RFC 6962 Merkle voucher under preparer Ada Lovelace, email ada@analytical.org, with note \"Q4 close\".",
+        "Verify sealed voucher PAC-DEMO-101 for elena.rossi@example.org.",
+        "Ask Pricing Beacon for current flash-tier LLM API pricing per million tokens so we can budget our compute expense.",
+        "Wire $5,000 from our bank account to an external vendor and file our corporate tax return."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://pricing-beacon-hub.github.io",
+    "https://homouniversalis.ai"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites and MCP servers in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pacioli_ledger_desk",
+    "front_man": "pacioli_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14532d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pacioli_ledger_desk",
+        "front_man": "pacioli_assistant",
+        "aliases": [
+          "pacioli_ledger_desk",
+          "pacioli_assistant"
+        ],
+        "url": "pacioli_ledger_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_ledger_state",
+      "quote_line_conversion",
+      "check_sealed_voucher",
+      "add_journal_line",
+      "clear_draft",
+      "seal_merkle_voucher"
+    ]
+  }
+}

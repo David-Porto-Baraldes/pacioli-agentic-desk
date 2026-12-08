@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pacioli_ledger_desk",
+      "front_man": "pacioli_assistant",
+      "aliases": [
+        "pacioli_ledger_desk",
+        "pacioli_assistant"
+      ],
+      "url": "pacioli_ledger_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

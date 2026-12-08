@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pacioli Agentic Ledger Desk — Zero-float rational (Q) double-entry ledger studio &amp; RFC 6962 SHA-256 Merkle voucher notary on the Open Agentic Web.">
+    <title>Pacioli Agentic Ledger Desk · Exact-Rational (Q) Notary</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html">Pacioli <span>Agentic Ledger Desk</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#accounts">Chart of accounts</a>
+        <a href="#workbench">Draft journal</a>
+        <a href="#seal-panel">Seal voucher</a>
+        <a href="#lookup-panel">Verify voucher</a>
+        <a href="#assistant">Ask assistant</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="eyebrow">Open Agentic Web · MVP Profile 0.3 · Exact Rational Arithmetic in Q</p>
+        <h1 id="hero-heading">Double-entry ledger truth &amp; RFC 6962 Merkle vouchers in your browser.</h1>
+        <p id="about-note">
+          Compose balanced multi-currency journal entries over exact <code>BigInt</code> fractions (zero IEEE-754 floating-point drift),
+          verify Luca Pacioli's <code>Assets = Liabilities + Equity</code> invariant, and seal deterministic SHA-256 Merkle vouchers.
+        </p>
+        <p id="scope-note" class="note">
+          Client-side workbench: vouchers are simulated in this browser tab until you refresh. This site does not move bank or crypto funds,
+          file taxes, execute token swaps, or issue legal audit opinions. Your assistant messages and the page data it reads go to the LLM provider you configure below.
+        </p>
+      </section>
+
+      <section id="accounts" class="card-section" aria-labelledby="accounts-heading">
+        <div class="section-head">
+          <h2 id="accounts-heading">Chart of accounts &amp; exact FX rates</h2>
+          <p id="rates-summary" class="muted">Fixed rational conversion rates to USD: USD (1/1), EUR (27/25 = $1.08), GBP (63/50 = $1.26).</p>
+        </div>
+        <div id="accounts-grid" class="accounts-grid"></div>
+      </section>
+
+      <div class="workbench-grid" id="workbench">
+        <section class="panel" aria-labelledby="line-form-heading">
+          <h2 id="line-form-heading">1. Add balanced journal line</h2>
+          <form id="line-form" novalidate>
+            <label for="line-debit">Debit account</label>
+            <select id="line-debit" required></select>
+
+            <label for="line-credit">Credit account</label>
+            <select id="line-credit" required></select>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="line-amount">Amount</label>
+                <input id="line-amount" type="text" inputmode="decimal" maxlength="12" placeholder="1250.00" required>
+              </div>
+              <div class="field">
+                <label for="line-currency">Currency</label>
+                <select id="line-currency" required></select>
+              </div>
+            </div>
+
+            <label for="line-memo">Line memo (3–90 chars)</label>
+            <input id="line-memo" type="text" maxlength="90" placeholder="Cloud Run &amp; Otari inference allocation" required>
+
+            <p id="line-error" class="error-msg" hidden></p>
+            <div class="btn-row">
+              <button id="add-line-btn" type="submit">Add line to draft</button>
+              <button id="clear-draft-btn" type="button" class="btn-secondary">Clear draft</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="draft-heading">
+          <div class="section-head">
+            <h2 id="draft-heading">2. Draft trial balance (<span id="draft-count">0</span> lines · v<span id="draft-version">0</span>)</h2>
+            <p id="invariant-badge" class="badge-ok">Assets = Liabilities + Equity (Balanced)</p>
+          </div>
+          <div id="draft-lines" class="draft-lines"></div>
+          <dl class="totals-box">
+            <div>
+              <dt>Total Debits (USD)</dt>
+              <dd id="draft-debits">$0.00</dd>
+            </div>
+            <div>
+              <dt>Total Credits (USD)</dt>
+              <dd id="draft-credits">$0.00</dd>
+            </div>
+            <div>
+              <dt>Net Assets Δ</dt>
+              <dd id="draft-assets-delta">$0.00</dd>
+            </div>
+            <div>
+              <dt>Liabilities + Equity Δ</dt>
+              <dd id="draft-le-delta">$0.00</dd>
+            </div>
+          </dl>
+          <p class="merkle-preview">Preview RFC 6962 Merkle Root: <code id="draft-merkle">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code></p>
+        </section>
+      </div>
+
+      <div class="workbench-grid">
+        <section id="seal-panel" class="panel" aria-labelledby="seal-heading">
+          <h2 id="seal-heading">3. Seal RFC 6962 Merkle voucher</h2>
+          <p class="muted">Sealing locks the current draft into an immutable in-tab voucher with an RFC 6962 SHA-256 Merkle root and resets the draft.</p>
+          <form id="seal-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="seal-name">Preparer name</label>
+                <input id="seal-name" type="text" maxlength="60" placeholder="Ada Lovelace" required>
+              </div>
+              <div class="field">
+                <label for="seal-email">Preparer email</label>
+                <input id="seal-email" type="email" maxlength="100" placeholder="ada@analytical.org" required>
+              </div>
+            </div>
+            <label for="seal-note">Audit note (optional, up to 140 chars)</label>
+            <input id="seal-note" type="text" maxlength="140" placeholder="Monthly AI compute &amp; grant reconciliation">
+            <p id="seal-error" class="error-msg" hidden></p>
+            <button id="seal-submit-btn" type="submit">Seal Merkle voucher</button>
+          </form>
+          <div id="latest-voucher" class="receipt-card" hidden></div>
+        </section>
+
+        <section id="lookup-panel" class="panel" aria-labelledby="lookup-heading">
+          <h2 id="lookup-heading">4. Look up &amp; verify sealed voucher</h2>
+          <p class="muted">Enter both the voucher code and the preparer's email address to inspect its lines and recompute its RFC 6962 Merkle root.</p>
+          <form id="lookup-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="lookup-code">Voucher code</label>
+                <input id="lookup-code" type="text" maxlength="32" placeholder="PAC-1001" required>
+              </div>
+              <div class="field">
+                <label for="lookup-email">Preparer email</label>
+                <input id="lookup-email" type="email" maxlength="100" placeholder="ada@analytical.org" required>
+              </div>
+            </div>
+            <p id="lookup-error" class="error-msg" hidden></p>
+            <button id="lookup-btn" type="submit">Verify sealed voucher</button>
+          </form>
+          <div id="lookup-result" class="receipt-card" hidden></div>
+        </section>
+      </div>
+
+      <section id="policies" class="card-section" aria-labelledby="policies-heading">
+        <h2 id="policies-heading">Accounting &amp; Agentic Web Interoperability Rules</h2>
+        <div id="policies-list" class="policies-grid"></div>
+        <div class="partners-box">
+          <h3>Connected Open Agentic Web &amp; MCP Ecosystem</h3>
+          <ul>
+            <li>
+              <strong>Live Partner Agentic Site (Pricing Beacon):</strong>
+              <a id="partner-pricing-link" href="https://pricing-beacon-hub.github.io/">https://pricing-beacon-hub.github.io/</a>
+              — ask our assistant for live AI model prices or cloud compute rate quotes before drafting your compute expense lines (contacts partner only after your consent card approval).
+            </li>
+            <li>
+              <strong>Live CORS Cryptographic Verifier MCP Server (Homo Universalis HU-DIAMOND v1.1):</strong>
+              <a id="mcp-diamond-link" href="https://homouniversalis.ai/oracle/pacioli">https://homouniversalis.ai/oracle/pacioli</a>
+              (Streamable HTTP endpoint <code>https://homouniversalis.ai/mcp/diamond</code>) — external deep double-entry, XBRL &amp; W3C VC Ma'at verification.
+            </li>
+            <li>
+              <strong>Peer-Callable Action Bridge:</strong>
+              Other Open Agentic Web sites can call this site's network and read our public chart of accounts, exact rational FX table, and accounting rules via <code>./bridge/action-bridge.html</code>.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Pacioli Agentic Ledger Desk</h2>
+        <p>Ask about our chart of accounts and exact rational FX rates, add or clear draft journal lines, seal an RFC 6962 SHA-256 Merkle voucher, verify a sealed voucher by code and email, or ask Pricing Beacon for live AI and cloud compute rates.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p id="contact-info">Pacioli Agentic Ledger Desk · Open-source Apache-2.0 building block for the Open Agentic Web · Built by Homo Universalis (<a id="home-temple-link" href="https://homouniversalis.ai">https://homouniversalis.ai</a>).</p>
+    </footer>
+  </body>
+</html>
