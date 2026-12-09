@@ -8,6 +8,14 @@ Pacioli Agentic Ledger Desk turns a zero-float double-entry accounting and RFC 6
 
 ---
 
+## Live Deployment & Network URL
+
+- **Live Agentified Website:** `https://david-porto-baraldes.github.io/pacioli-agentic-desk/`
+- **Callable Peer Network URL:** `https://david-porto-baraldes.github.io/pacioli-agentic-desk/pacioli_ledger_desk`
+- **Source Repository:** `https://github.com/David-Porto-Baraldes/pacioli-agentic-desk`
+
+---
+
 ## Key Capabilities
 
 1. **Zero-Float Exact Rational ($\mathbb{Q}$) Accounting (`js/pacioli-data.js`)**
@@ -95,12 +103,12 @@ Requires **Node.js 22+** (zero `npm install` dependencies). Commands below assum
 
 ## Calling This Network From Another Agentic Website
 
-- **Network URL:** `https://<your-host>/pacioli_ledger_desk` (or `https://<user>.github.io/pacioli-agentic-desk/pacioli_ledger_desk` when hosted under a GitHub Pages repository subpath).
+- **Network URL:** `https://david-porto-baraldes.github.io/pacioli-agentic-desk/pacioli_ledger_desk`
 - Calling sites run `pacioli_ledger_desk` in their visitor's browser on that visitor's key. External callers never receive this page's local write or irreversible tools (`add_journal_line`, `clear_draft`, `seal_merkle_voucher`) or any visitor's private vouchers; instead, `./bridge/action-bridge.html` shares only the two public read actions (`get_ledger_state`, `quote_line_conversion`), and points visitors to this site's page for drafting and sealing vouchers. If `pacioli_ledger_desk` delegates to Pricing Beacon or HU-DIAMOND MCP during a peer call, the calling site's visitor also sees a consent card for each external origin contacted.
 - To link to this network from another Open Agentic Web site, add:
-  - **`allowed_peers` in `agent-manifest.json`:** `"https://<your-host>"`
-  - **`tools` of the calling agent in `<network>.hocon`:** `"https://<your-host>/pacioli_ledger_desk"`
-  - **`link_labels` in `<network>.hocon`:** `"https://<your-host>/pacioli_ledger_desk": "Pacioli Agentic Ledger Desk"`
+  - **`allowed_peers` in `agent-manifest.json`:** `"https://david-porto-baraldes.github.io"`
+  - **`tools` of the calling agent in `<network>.hocon`:** `"https://david-porto-baraldes.github.io/pacioli-agentic-desk/pacioli_ledger_desk"`
+  - **`link_labels` in `<network>.hocon`:** `"https://david-porto-baraldes.github.io/pacioli-agentic-desk/pacioli_ledger_desk": "Pacioli Agentic Ledger Desk"`
 
 ---
 
