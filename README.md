@@ -12,7 +12,7 @@ Pacioli Agentic Ledger Desk turns a zero-float double-entry accounting and RFC 6
 
 - **Live Agentified Website:** `https://david-porto-baraldes.github.io/pacioli-agentic-desk/`
 - **Callable Peer Network URL:** `https://david-porto-baraldes.github.io/pacioli-agentic-desk/pacioli_ledger_desk`
-- **Demo Video (`1:33`, YouTube):** `https://www.youtube.com/watch?v=HxsMwDYQx_A`
+- **Demo Video (`1:31` HD 1080p — v1.1 368-Titan Showcase, YouTube):** `https://www.youtube.com/watch?v=cNTALum2A20` *(v1.0 overview: `https://www.youtube.com/watch?v=HxsMwDYQx_A`)*
 - **Source Repository:** `https://github.com/David-Porto-Baraldes/pacioli-agentic-desk`
 
 ---
