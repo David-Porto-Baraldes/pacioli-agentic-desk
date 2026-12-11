@@ -29,6 +29,9 @@ Pacioli Agentic Ledger Desk turns a zero-float double-entry accounting and RFC 6
    - **Peer Agentic Website (`Pricing Beacon`):** `pacioli_assistant` delegates live AI API & cloud compute pricing questions to `https://pricing-beacon-hub.github.io/pricing_beacon` after explicit visitor consent (`< 140` chars, zero PII).
    - **Specialist Agent + Live Streamable HTTP MCP (`HU-DIAMOND`):** `diamond_mcp_auditor` connects to `https://homouniversalis.ai/mcp/diamond` (`verify_pacioli_financial_and_document_truth`, `verify_sovereign_shield_merkle`, `weigh_agent_on_scales_of_maat_w3c_vc`) under closed `peer_policy`.
    - **Callable Peer Bridge (`bridge/bridge-actions.js`):** Shares read-only catalog and FX conversion tools (`get_ledger_state`, `quote_line_conversion`) with external Open Agentic Web sites via `./bridge/action-bridge.html` while keeping visitor drafts and private vouchers strictly isolated.
+4. **368-Titan Browser-Native Federation & Consent Notary (`js/veritas_agentic_federation_notary.mjs` · `HU-VERITAS-AGENTIC-FEDERATION-NOTARY v1.0`)**
+   - Forged by the **368-Titan Fractal Crown** (`8 × 46` Stella Octangula `RM(1,3)` verification crucible) as a zero-dependency pure ES2024 browser module (`0` `import`/`require`, `0` `Buffer`/`process`, `0` IEEE-754 float literals).
+   - Audits outbound peer consent queries (`<= 140` chars, Rule 14 Zero-PII / private `PAC-*` voucher / API secret guard), reconciles multi-currency Pacioli journal entries against `Pricing Beacon` token rate quotes in exact `BigInt` rational arithmetic (`RationalQ`), verifies acyclic Agent2Agent delegation (`Kahn` min-heap + iterative `Tarjan SCC`) and read-only `bridge-actions.js` isolation, seals a **7-leaf RFC 6962 SHA-256 certificate** with `Cost-Zero-Stop` (`0/1` locked on any violation), and runs an in-browser **`8/8` adversarial mutant hunter (`M01..M08`) in `< 120 ms`**.
 
 ---
 
@@ -39,6 +42,7 @@ pacioli-agentic-desk/
   index.html                        Interactive workbench + mounted #agent-app assistant
   styles.css                        Workbench theme + assistant & dialog styling
   js/pacioli-data.js                Pure BigInt RationalQ + RFC 6962 SHA-256 Merkle engine
+  js/veritas_agentic_federation_notary.mjs  368-Titan browser-native federation, consent & 7-leaf Merkle notary
   js/app.js                         Single-source-of-truth PacioliPage controller (App.page)
   site-actions.js                   6 local-only website_* actions (3 read, 2 write, 1 irreversible)
   site.js                           AssistantMount + accessible review dialog & consent focus
@@ -55,6 +59,7 @@ pacioli-agentic-desk/
   .well-known/nsdeploy-agent.json   Generated nsdeploy-agent-mcp/v1 discovery file
   runtime/                          Unmodified agentic-web browser runtime
   tests/agentified.test.mjs         19 integration, security, UI dialog & node:crypto parity tests
+  tests/federation_notary_368.test.mjs  12 cryptographic, consent-privacy, DAG & 8/8 mutant tests (31/31 total)
   tests/scripted_model.mjs          Scripted model harness for zero-cost offline tests
   tests/stub_*.mjs                  Minimal DOM stand-ins for Node 22 test runner
 ```
@@ -65,7 +70,7 @@ pacioli-agentic-desk/
 
 Requires **Node.js 22+** (zero `npm install` dependencies). Commands below assume [`cognizant-ai-labs/agentic-web`](https://github.com/cognizant-ai-labs/agentic-web) is cloned next to or accessible from your machine (referred to as `<agentic-web>`), and that you run from inside `pacioli-agentic-desk/`.
 
-1. **Run the 19-test integration & cryptographic parity suite (`0` LLM API calls):**
+1. **Run the 31-test integration, federation notary & cryptographic parity suite (`0` LLM API calls, `8/8` mutants killed):**
    ```bash
    node --test "./tests/*.test.mjs"
    ```

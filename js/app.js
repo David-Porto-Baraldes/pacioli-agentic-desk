@@ -3,6 +3,13 @@
 // share one state, one validation path, and one exact-rational ledger engine.
 
 import { MerkleNotary, PacioliData, RationalQ } from "./pacioli-data.js";
+import {
+  auditFederationGraphDag,
+  auditPeerConsentPayload,
+  runSelfTests as runFederationNotarySelfTests,
+  sealFederatedAgenticVoucher,
+  verifyFederatedAgenticVoucher,
+} from "./veritas_agentic_federation_notary.mjs";
 
 export class PacioliPage {
   constructor(doc) {
@@ -60,6 +67,25 @@ export class PacioliPage {
       lookupEmail: doc.getElementById("lookup-email"),
       lookupError: doc.getElementById("lookup-error"),
       lookupResult: doc.getElementById("lookup-result"),
+
+      fedConsentQuery: doc.knownIds === undefined || doc.knownIds === null || doc.knownIds.has("fed-consent-query")
+        ? doc.getElementById("fed-consent-query")
+        : null,
+      fedPartnerOrigin: doc.knownIds === undefined || doc.knownIds === null || doc.knownIds.has("fed-partner-origin")
+        ? doc.getElementById("fed-partner-origin")
+        : null,
+      fedNotaryError: doc.knownIds === undefined || doc.knownIds === null || doc.knownIds.has("fed-notary-error")
+        ? doc.getElementById("fed-notary-error")
+        : null,
+      fedAuditBtn: doc.knownIds === undefined || doc.knownIds === null || doc.knownIds.has("fed-audit-btn")
+        ? doc.getElementById("fed-audit-btn")
+        : null,
+      fedMutantsBtn: doc.knownIds === undefined || doc.knownIds === null || doc.knownIds.has("fed-mutants-btn")
+        ? doc.getElementById("fed-mutants-btn")
+        : null,
+      fedNotaryResult: doc.knownIds === undefined || doc.knownIds === null || doc.knownIds.has("fed-notary-result")
+        ? doc.getElementById("fed-notary-result")
+        : null,
     };
   }
 
@@ -104,8 +130,14 @@ export class PacioliPage {
       currOptions.push(new Option(curr.label, curr.code));
     }
     this.els.lineCurrency.replaceChildren(...currOptions);
-    this.els.lineCurrency.value = "USD";
-    this.els.lineCurrency.defaultValue = "USD";
+    if (this.els.fedPartnerOrigin && !this.els.fedPartnerOrigin.value) {
+      this.els.fedPartnerOrigin.value = "https://pricing-beacon-hub.github.io";
+      this.els.fedPartnerOrigin.defaultValue = "https://pricing-beacon-hub.github.io";
+    }
+    if (this.els.fedConsentQuery && !this.els.fedConsentQuery.value) {
+      this.els.fedConsentQuery.value = "Quote aggregate token compute rate for 2M input and 500k output tokens in USD tier-1.";
+      this.els.fedConsentQuery.defaultValue = this.els.fedConsentQuery.value;
+    }
   }
 
   renderCatalog() {
@@ -263,6 +295,177 @@ export class PacioliPage {
         this.showPanelError(this.els.lookupError, res.reason);
       }
     });
+
+    if (this.els.fedAuditBtn) {
+      this.els.fedAuditBtn.addEventListener("click", () => {
+        this.renderFederationAuditPanel();
+      });
+    }
+
+    if (this.els.fedMutantsBtn) {
+      this.els.fedMutantsBtn.addEventListener("click", () => {
+        this.renderFederationMutantsPanel();
+      });
+    }
+  }
+
+  /**
+   * Build and verify a live 7-leaf RFC 6962 federated certificate for the current draft
+   * (or the canonical 3-currency compute specimen when the draft is empty) + outbound consent query.
+   */
+  auditCurrentFederationState({ queryText, partnerOrigin } = {}) {
+    const resolvedQuery = queryText !== undefined
+      ? String(queryText)
+      : (this.els.fedConsentQuery?.value || "Quote aggregate token compute rate for 2M input and 500k output tokens in USD tier-1.");
+    const resolvedOrigin = partnerOrigin !== undefined
+      ? String(partnerOrigin)
+      : (this.els.fedPartnerOrigin?.value || "https://pricing-beacon-hub.github.io");
+
+    const useCurrentDraft = this.draftLines.length > 0;
+    const journalLines = useCurrentDraft
+      ? this.draftLines.map((ln, idx) => ({
+          id: `JL-${String(idx + 1).padStart(2, "0")}`,
+          debitAccountId: ln.debitAccountId,
+          creditAccountId: ln.creditAccountId,
+          amount: ln.originalAmount,
+          currency: ln.currency,
+          memo: ln.memo,
+        }))
+      : [
+          {
+            id: "JL-01",
+            debitAccountId: "5010-compute-expense",
+            creditAccountId: "2010-cloud-payable",
+            amount: "8.50",
+            currency: "USD",
+            memo: "Peer compute workload batch A (USD)",
+          },
+          {
+            id: "JL-02",
+            debitAccountId: "5010-compute-expense",
+            creditAccountId: "2010-cloud-payable",
+            amount: "2.50",
+            currency: "EUR",
+            memo: "Peer compute workload batch B (2.50 EUR @ 27/25 = 2.70 USD)",
+          },
+          {
+            id: "JL-03",
+            debitAccountId: "5010-compute-expense",
+            creditAccountId: "2010-cloud-payable",
+            amount: "1.25",
+            currency: "GBP",
+            memo: "Peer compute workload batch C (1.25 GBP @ 63/50 = 1.58 USD)",
+          },
+        ];
+
+    const payload = {
+      voucherId: `FED-PAC-${this.nextSequence}`,
+      expectedVersion: this.version,
+      currentVersion: this.version,
+      consent: {
+        partnerOrigin: resolvedOrigin,
+        allowedPeers: [
+          "https://pricing-beacon-hub.github.io",
+          "https://homouniversalis.ai",
+          "http://localhost:8080",
+          "http://127.0.0.1:8094",
+        ],
+        queryText: resolvedQuery,
+        maxChars: 140,
+      },
+      ledger: {
+        deskId: "pacioli-agentic-desk",
+        baseCurrency: "USD",
+        fxRatesToBase: {
+          USD: "1/1",
+          EUR: "27/25",
+          GBP: "63/50",
+        },
+        journalLines,
+        peerPricingQuote: useCurrentDraft
+          ? null
+          : {
+              inputTokens: 2000000n,
+              outputTokens: 500000,
+              inputRatePerMillionBase: "5.00",
+              outputRatePerMillionBase: "5.56",
+              targetExpenseAccountId: "5010-compute-expense",
+            },
+        budgetCapBase: "250000.00",
+      },
+      federation: {
+        nodes: [
+          { id: "pacioli_assistant", origin: "https://david-porto-baraldes.github.io", kind: "front-man" },
+          { id: "pricing_beacon", origin: "https://pricing-beacon-hub.github.io", kind: "peer-agentic-site" },
+          { id: "diamond_mcp_auditor", origin: "https://homouniversalis.ai", kind: "mcp-specialist" },
+        ],
+        delegations: [
+          { from: "pacioli_assistant", to: "pricing_beacon" },
+          { from: "pacioli_assistant", to: "diamond_mcp_auditor" },
+        ],
+        sharedBridgeActions: [
+          { name: "get_ledger_state", effect: "read" },
+          { name: "quote_line_conversion", effect: "read" },
+        ],
+      },
+    };
+
+    const sealed = sealFederatedAgenticVoucher(payload);
+    const verified = sealed.ok ? verifyFederatedAgenticVoucher(sealed) : null;
+    return {
+      sealed,
+      verified,
+      usedCurrentDraft: useCurrentDraft,
+    };
+  }
+
+  renderFederationAuditPanel() {
+    const { sealed, verified, usedCurrentDraft } = this.auditCurrentFederationState();
+    if (!sealed.ok) {
+      const codes = sealed.findings.map((f) => `${f.code} (${f.count})`).join(", ");
+      if (this.els.fedNotaryError) {
+        this.showPanelError(
+          this.els.fedNotaryError,
+          `HOLD (${sealed.verdict}) · Sealed Amount: $${sealed.sealedAmountBaseDec} (${sealed.sealedAmountBase}) · Findings: ${codes}`,
+        );
+      }
+      if (this.els.fedNotaryResult) {
+        this.els.fedNotaryResult.hidden = true;
+        this.els.fedNotaryResult.replaceChildren();
+      }
+      return sealed;
+    }
+
+    if (this.els.fedNotaryError) {
+      this.clearPanelError(this.els.fedNotaryError);
+    }
+    if (this.els.fedNotaryResult) {
+      this.els.fedNotaryResult.hidden = false;
+      const h3 = this.doc.createElement("h3");
+      h3.textContent = `${sealed.verdict} · ${sealed.voucherId} (${usedCurrentDraft ? "Live Draft" : "3-Currency Beacon Specimen"})`;
+      const meta = this.doc.createElement("p");
+      meta.textContent = `Exact Q Total: $${sealed.sealedAmountBaseDec} USD (${sealed.sealedAmountBase}) · Consent: ${sealed.consent.charCount}/${sealed.consent.maxChars} chars (${sealed.consent.partnerOrigin}) · Topological Order: ${sealed.federation.topologicalOrder.join(" → ")}`;
+      const rootP = this.doc.createElement("p");
+      rootP.textContent = `7-Leaf RFC 6962 Root: ${sealed.merkleCertificate.rootHex} · Re-Verification: ${verified?.valid ? "VALID (7/7 Inclusion Proofs)" : "INVALID"}`;
+      this.els.fedNotaryResult.replaceChildren(h3, meta, rootP);
+    }
+    return sealed;
+  }
+
+  renderFederationMutantsPanel() {
+    const report = runFederationNotarySelfTests();
+    if (this.els.fedNotaryError) {
+      this.clearPanelError(this.els.fedNotaryError);
+    }
+    if (this.els.fedNotaryResult) {
+      this.els.fedNotaryResult.hidden = false;
+      const h3 = this.doc.createElement("h3");
+      h3.textContent = `Adversarial Mutant Hunter: ${report.mutantsKilled}/8 Killed in ${report.elapsedMs} ms (${report.spec})`;
+      const detail = this.doc.createElement("p");
+      detail.textContent = `Killed Mutants: ${report.killedMutants.join(", ")} · Golden 7-Leaf Root: ${report.goldenMerkleRootHex}`;
+      this.els.fedNotaryResult.replaceChildren(h3, detail);
+    }
+    return report;
   }
 
   /**
@@ -309,6 +512,26 @@ export class PacioliPage {
       },
       latestSealedVoucher: this.latestVoucher ? this.clonePublicVoucher(this.latestVoucher) : null,
       displayedLookupVoucher: this.lookedUpVoucher ? this.clonePublicVoucher(this.lookedUpVoucher) : null,
+      federationNotary: {
+        spec: "HU-VERITAS-AGENTIC-FEDERATION-NOTARY-v1",
+        consentMaxChars: 140,
+        merkleLeaves: 7,
+        bridgeReadOnlyVerified: auditFederationGraphDag({
+          nodes: [
+            { id: "pacioli_assistant", origin: "https://david-porto-baraldes.github.io", kind: "front-man" },
+            { id: "pricing_beacon", origin: "https://pricing-beacon-hub.github.io", kind: "peer-agentic-site" },
+            { id: "diamond_mcp_auditor", origin: "https://homouniversalis.ai", kind: "mcp-specialist" },
+          ],
+          delegations: [
+            { from: "pacioli_assistant", to: "pricing_beacon" },
+            { from: "pacioli_assistant", to: "diamond_mcp_auditor" },
+          ],
+          sharedBridgeActions: [
+            { name: "get_ledger_state", effect: "read" },
+            { name: "quote_line_conversion", effect: "read" },
+          ],
+        }).ok,
+      },
     };
   }
 

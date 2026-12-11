@@ -17,6 +17,7 @@
         <a href="#workbench">Draft journal</a>
         <a href="#seal-panel">Seal voucher</a>
         <a href="#lookup-panel">Verify voucher</a>
+        <a href="#federation-notary-panel">Federation notary</a>
         <a href="#assistant">Ask assistant</a>
       </nav>
     </header>
@@ -146,6 +147,39 @@
           <div id="lookup-result" class="receipt-card" hidden></div>
         </section>
       </div>
+
+      <section id="federation-notary-panel" class="card-section" aria-labelledby="fed-notary-heading">
+        <div class="section-head">
+          <h2 id="fed-notary-heading">5. Open Agentic Web Federation, 140-Char Zero-PII Consent &amp; 7-Leaf Merkle Notary</h2>
+          <p id="fed-notary-badge" class="badge-ok">HU-VERITAS-AGENTIC-FEDERATION-NOTARY v1.0 · Browser-Native ESM</p>
+        </div>
+        <p class="muted">
+          Deterministically audit outbound peer consent queries (<code>&lt;= 140</code> chars, Rule 14 Zero-PII/Secret/Voucher-code guard),
+          reconcile multi-currency Pacioli journal entries against <code>Pricing Beacon</code> token rate quotes in exact <code>BigInt</code> rational arithmetic,
+          verify acyclic Agent2Agent delegation (<code>Kahn + iterative Tarjan SCC</code>) and read-only peer bridge isolation,
+          and seal a 7-leaf RFC 6962 SHA-256 certificate directly in this browser tab (zero server or LLM calls).
+        </p>
+        <div class="field-row">
+          <div class="field">
+            <label for="fed-consent-query">Outbound peer consent query preview (&lt;= 140 chars, zero PII)</label>
+            <input id="fed-consent-query" type="text" maxlength="180" value="Quote aggregate token compute rate for 2M input and 500k output tokens in USD tier-1.">
+          </div>
+          <div class="field">
+            <label for="fed-partner-origin">Approved peer / MCP origin</label>
+            <select id="fed-partner-origin">
+              <option value="https://pricing-beacon-hub.github.io" selected>https://pricing-beacon-hub.github.io (Pricing Beacon)</option>
+              <option value="https://homouniversalis.ai">https://homouniversalis.ai (HU-DIAMOND MCP)</option>
+              <option value="https://unlisted-rogue-peer.example.org">https://unlisted-rogue-peer.example.org (Simulated Rogue Origin — Hold)</option>
+            </select>
+          </div>
+        </div>
+        <p id="fed-notary-error" class="error-msg" hidden></p>
+        <div class="btn-row">
+          <button id="fed-audit-btn" type="button">Audit &amp; seal 7-leaf federated certificate</button>
+          <button id="fed-mutants-btn" type="button" class="btn-secondary">Run 8/8 browser mutant hunter (&lt; 120 ms)</button>
+        </div>
+        <div id="fed-notary-result" class="receipt-card" hidden></div>
+      </section>
 
       <section id="policies" class="card-section" aria-labelledby="policies-heading">
         <h2 id="policies-heading">Accounting &amp; Agentic Web Interoperability Rules</h2>
